@@ -7,6 +7,7 @@
   const STORE = 'dressup.v2';
 
   const CATS = [
+    { id: 'pet', say: 'Котенок', tint: '#eef0f7', special: true },
     { id: 'tops', say: 'Кофточки', tint: '#ffe4ef' },
     { id: 'bottoms', say: 'Штанишки и юбки', tint: '#e2eeff' },
     { id: 'dresses', say: 'Платья', tint: '#fff5c9' },
@@ -16,7 +17,6 @@
     { id: 'hair', say: 'Прически', tint: '#f8e9dc' },
     { id: 'hats', say: 'Шапки', tint: '#dff4f6' },
     { id: 'acc', say: 'Сумочки и очки', tint: '#fde4e4' },
-    { id: 'pet', say: 'Котенок', tint: '#eef0f7', special: true },
     { id: 'scene', say: 'Куда пойдем?', tint: '#e2f1ff', special: true },
     { id: 'album', say: 'Мои наряды', tint: '#fff0f6', special: true },
   ];
@@ -75,7 +75,9 @@
   // плитка и вкладка котенка: его основа в рамке по котенку
   const PET_SVG = R.pet ? `<svg viewBox="${PET_BOX[0] - 20} ${PET_BOX[1] - 20} ${PET_BOX[3] + 40} ${PET_BOX[3] + 40}"><image href="${R.pet.src}" width="${R.pet.w}" height="${R.pet.h}" transform="translate(${(PET_BOX[3] - PET_BOX[2]) / 2} 0)"/></svg>` : '';
 
-  const sceneSvg = (sc) => `<svg viewBox="40 120 520 640" preserveAspectRatio="xMidYMid slice">${sc.draw()}</svg>`;
+  // миниатюры сцен (плитки и значок вкладки) неподвижные: восемь анимированных сцен сразу заметно сажали батарею iPad
+  const still = (svg) => svg.replace(/<animate(?:Transform|Motion)?\b[^>]*\/>/g, '');
+  const sceneSvg = (sc) => `<svg viewBox="40 120 520 640" preserveAspectRatio="xMidYMid slice">${still(sc.draw())}</svg>`;
   const copyCanvas = (src, max) => {
     const k = Math.min(1, max / Math.max(src.width, src.height));
     const c = document.createElement('canvas'); c.width = Math.round(src.width * k); c.height = Math.round(src.height * k);
@@ -400,6 +402,19 @@
   window.addEventListener('pointerdown', function first() { DU.audio.music = st.music; DU.audio.sound = st.sound; DU.audio.unlock(); window.removeEventListener('pointerdown', first); });
   window.addEventListener('touchend', DU.audio.wake, { passive: true });
   window.addEventListener('click', DU.audio.wake);
+  // батарея: без касаний 30 с анимация сцены замирает, через 2 минуты засыпает звук (касание будит), свернутая игра стоит целиком
+  const sceneLayer = $('#scene-svg'); let idleScene = 0, idleSound = 0;
+  function awake() {
+    if (sceneLayer.animationsPaused && sceneLayer.animationsPaused()) sceneLayer.unpauseAnimations();
+    clearTimeout(idleScene); clearTimeout(idleSound);
+    idleScene = setTimeout(() => sceneLayer.pauseAnimations && sceneLayer.pauseAnimations(), 30000);
+    idleSound = setTimeout(() => DU.audio.sleep(), 120000);
+  }
+  window.addEventListener('pointerdown', awake);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { clearTimeout(idleScene); clearTimeout(idleSound); if (sceneLayer.pauseAnimations) sceneLayer.pauseAnimations(); DU.audio.sleep(); } else awake();
+  });
+  awake();
   document.addEventListener('contextmenu', (e) => e.preventDefault());
   document.addEventListener('gesturestart', (e) => e.preventDefault());
 

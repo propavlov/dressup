@@ -2,14 +2,14 @@
 // Офлайн для iPad: при установке кладет всю игру в кэш, дальше отдает файлы оттуда.
 // Список и версию переписывает tools/sync_index.py, руками не править.
 // Новая версия на сервере = новый sw.js: он докачивает файлы и стирает старый кэш.
-const VERSION = 'dressup-6e80598c';
+const VERSION = 'dressup-6301d321';
 const FILES = [
   './',
   'manifest.webmanifest',
   'icons/icon-180.png',
   'css/game.css?v=855af128',
   'js/core.js?v=781082c9',
-  'js/raster.js?v=9381875b',
+  'js/raster.js?v=b3f1b776',
   'assets/under.js?v=49f43a3e',
   'assets/pet.js?v=93a8b9a9',
   'assets/base.js?v=a29d78d9',
@@ -75,10 +75,10 @@ const FILES = [
   'assets/items/tshirt.js?v=742c130b',
   'assets/items/tutu.js?v=e41ce0a8',
   'assets/items/winterboots.js?v=9070db9c',
-  'js/wardrobe.js?v=6a4854e0',
+  'js/wardrobe.js?v=a094ae0b',
   'js/scenes.js?v=9f062cd5',
-  'js/audio.js?v=290124d7',
-  'js/game.js?v=c9e5a248',
+  'js/audio.js?v=1089853b',
+  'js/game.js?v=91e9f6d9',
   'icons/icon-192.png',
   'icons/icon-512.png',
 ];

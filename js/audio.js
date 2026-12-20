@@ -9,6 +9,8 @@
     if (ctx) { if (ctx.state !== 'running') ctx.resume(); return ctx; }
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
+    // iPad в беззвучном режиме глушит звук страниц; категория playback играет как видео, громкость кнопками
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* старый Safari */ }
     ctx = new AC();
     master = ctx.createGain();
     master.gain.value = 0.9;
@@ -36,7 +38,15 @@
 
   A.unlock = function () { ensure(); if (A.music) A.startMusic(); };
   // iPad включает звук только из touchend или click и глушит его, когда игра уходит в фон
-  A.wake = function () { if (ctx && ctx.state !== 'running') ctx.resume(); };
+  let primed = false;
+  A.wake = function () {
+    if (!ctx) return;
+    if (ctx.state !== 'running') ctx.resume();
+    // iOS открывает звук только после ноты, сыгранной прямо в касании: одна беззвучная выборка
+    if (!primed) { primed = true; const b = ctx.createBuffer(1, 1, 22050), src = ctx.createBufferSource(); src.buffer = b; src.connect(ctx.destination); src.start(0); }
+  };
+  // сон: звуковой движок останавливается целиком (музыка встает на паузу), будит касание через wake
+  A.sleep = function () { if (ctx && ctx.state === 'running') ctx.suspend(); };
 
   A.pop = function () {
     if (!A.sound || !ensure()) return;

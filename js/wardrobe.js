@@ -40,7 +40,7 @@
   I({ id: 'sneakers', cat: 'shoes', slot: 'shoes', name: 'кеды', gender: 'pl', orig: 'pink', keepLight: 1, colors: pick('pink', SOLID, ['stars:navy', 'rainbow']) });
   I({ id: 'rainboots', cat: 'shoes', slot: 'shoes', name: 'резиновые сапожки', gender: 'pl', orig: 'red', tuck: 1150, tuckIn: 1, colors: pick('red', SOLID, ['polka:navy', 'stars:navy']) });
   I({ id: 'winterboots', cat: 'shoes', slot: 'shoes', name: 'зимние сапожки', gender: 'pl', orig: 'purple', tuck: 1310, tuckIn: 1, colors: pick('purple', SOLID, []) });
-  I({ id: 'sandals', cat: 'shoes', slot: 'shoes', name: 'сандалии', gender: 'pl', orig: 'yellow', conflicts: ['socks'], colors: pick('yellow', SOLID, []) });
+  I({ id: 'sandals', cat: 'shoes', slot: 'shoes', name: 'сандалии', gender: 'pl', orig: 'yellow', overSocks: true, colors: pick('yellow', SOLID, []) });
   I({ id: 'flats', cat: 'shoes', slot: 'shoes', name: 'туфельки', gender: 'pl', orig: 'red', colors: pick('red', SOLID, ['polka:pink']) });
   // носочки – нижняя часть гольф с их резинкой (tools/shortsocks.py), отдельной генерации нет
   I({ id: 'socks', cat: 'socks', slot: 'socks', name: 'носочки', gender: 'pl', orig: 'pink', colors: pick('pink', SOLID, ['stripes:white:red', 'polka:navy', 'hearts:sky']) });

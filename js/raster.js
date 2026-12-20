@@ -95,7 +95,7 @@
       for (let t = 0; t < 2; t++) { const B = A.slice(); for (let k = 0; k < n; k++) { if (A[k]) continue; const xx = k % w;
         if ((xx > 0 && A[k - 1]) || (xx < w - 1 && A[k + 1]) || (k >= w && A[k - w]) || (k < n - w && A[k + w])) B[k] = 1; } A = B; }
       for (let k = 0; k < n; k++) Ed[k] = A[k]; }
-    return { w, h, p, L, Wt, Sk, Ed, med, scale };
+    return { w, h, p, L, Wt, Sk, Ed, med, scale, hue };
   }
   function prep(id, thumb) {
     const key = id + (thumb ? '@t' : '');
@@ -294,8 +294,9 @@
   // Маска «носки под обувью»: ниже верха обуви носок виден только в пределах ее контура, отдельно для каждой ноги.
   // Стопа в носках шире обуви, без маски пальцы колготок торчат из-под подошвы
   const shoeMasks = {};
-  function shoeMask(id) {
-    if (shoeMasks[id]) return shoeMasks[id];
+  function shoeMask(id, open) {
+    const mk = id + (open ? '@open' : '');
+    if (shoeMasks[mk]) return shoeMasks[mk];
     const d = R.data[id], k = 0.25, W = 256, H = 384;
     const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
     x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.fillStyle = '#000';
@@ -322,10 +323,44 @@
       // по столбцам: ниже нижней точки обуви носка нет (подошва изогнута, кончики пальцев под ней)
       for (let X = a; X < b; X++) { const xx = X - ox; if (xx < 0 || xx >= t.width) continue; let lo = -1;
         for (let y = t.height - 1; y >= 0; y--) if (p[(y * t.width + xx) * 4 + 3] > 60) { lo = y; break; }
-        if (lo >= 0) x.fillRect(X, oy + lo, 1, H); } }
-    shoeMasks[id] = c.toDataURL('image/png');
-    return shoeMasks[id];
+        // под открытой обувью носок виден насквозь через полупрозрачный край подошвы: обрезка на шаг выше
+        if (lo >= 0) x.fillRect(X, oy + lo - (open ? 1 : 0), 1, H); } }
+    shoeMasks[mk] = c.toDataURL('image/png');
+    return shoeMasks[mk];
   }
+
+  // Сандалии на носках: из слоя убирается кожа стопы и пальцев (keepskin), между ремешками виден носок.
+  // Ткань ищется по исходному цвету вещи, контур и блики остаются только рядом с ней; маска одна на все расцветки
+  const strapMasks = {}, overSocks = {};
+  function strapMask(id) {
+    if (strapMasks[id]) return strapMasks[id];
+    const img = R.data[id].img, w = img.width, h = img.height, n = w * h;
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+    const p = x.getImageData(0, 0, w, h).data, F = new Uint8Array(n), S = new Uint8Array(n);
+    // оттенок ткани по исходному цвету вещи: средний по слою смешан с кожей стопы
+    const oc = hexRgb((DU.COLORS[R.byId[id].orig] || DU.COLORS.white).hex), hue = hsv(oc[0], oc[1], oc[2])[0];
+    for (let k = 0; k < n; k++) { const i = k * 4; if (p[i + 3] < 20) continue; const [hh, sa, v] = hsv(p[i], p[i + 1], p[i + 2]);
+      let dh = Math.abs(hh - hue); dh = Math.min(dh, 360 - dh);
+      if (dh < 14 && sa > 0.3 && v > 90) F[k] = 1;
+      else if (skinness(hh, sa, v) > 0.15 || (hh < 33 && sa > 0.2 && v > 60)) S[k] = 1; }
+    // рядом с тканью (3 пикселя): контур ремешка и блики
+    let N = F.slice(); for (let t = 0; t < 3; t++) { const B = N.slice(); for (let k = 0; k < n; k++) { if (N[k]) continue; const xx = k % w;
+      if ((xx > 0 && N[k - 1]) || (xx < w - 1 && N[k + 1]) || (k >= w && N[k - w]) || (k < n - w && N[k + w])) B[k] = 1; } N = B; }
+    const M = new Uint8Array(n); for (let k = 0; k < n; k++) M[k] = F[k] || (N[k] && !S[k]) ? 1 : 0;
+    // мягкий край: среднее по соседям 3x3, иначе ремешки с зубцами
+    const A = new Float32Array(n); for (let y = 0; y < h; y++) for (let xx = 0; xx < w; xx++) { let sum = 0, cnt = 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const yy = y + dy, x2 = xx + dx; if (yy < 0 || yy >= h || x2 < 0 || x2 >= w) continue; sum += M[yy * w + x2]; cnt++; }
+      A[y * w + xx] = M[y * w + xx] ? Math.max(0.5, sum / cnt) : sum / cnt * 0.6; }
+    return (strapMasks[id] = { w, h, A });
+  }
+  R.overSocks = function (id, key) {
+    const ck = id + '|' + key; if (overSocks[ck]) return overSocks[ck];
+    const m = strapMask(id), c = document.createElement('canvas'); c.width = m.w; c.height = m.h; const x = c.getContext('2d');
+    x.drawImage(key === 'orig' || !R.byId[id].recolor ? R.data[id].img : variantCanvas(id, key, false), 0, 0, m.w, m.h);
+    const im = x.getImageData(0, 0, m.w, m.h), q = im.data; for (let k = 0; k < m.A.length; k++) q[k * 4 + 3] = Math.round(q[k * 4 + 3] * m.A[k]);
+    x.putImageData(im, 0, 0);
+    return (overSocks[ck] = c.toDataURL('image/png'));
+  };
 
   // Маска «заправлено в сапоги» для штанов: к краю голенища штанина сужается до его ширины (сильнее у самого края),
   // в проеме штаны видны, ниже их нет. Узкие легинсы и так внутри голенища, широкие джинсы уходят в сапог без торчащих боков
@@ -431,6 +466,8 @@
     // низкая обувь (кеды, туфельки, сандалии) идет под штанами: штанина лежит поверх ремешка и щиколотки.
     // Высокие сапоги наоборот поверх, штаны в них заправлены
     const shoes = st.worn.shoes && R.byId[st.worn.shoes.id];
+    // открытая обувь (сандалии) на носках: носок виден целиком, у обуви убрана кожа стопы
+    const socksOut = !!(shoes && shoes.overSocks && st.worn.socks);
     const ord = (slot) => (slot === 'shoes' && shoes && !shoes.tuck ? R.ORDER.indexOf('socks') + 0.5 : R.ORDER.indexOf(slot));
     const worn = Object.keys(st.worn).map((slot) => ({ slot, w: st.worn[slot] }))
       .filter((o) => R.byId[o.w.id] && !(o.slot === 'ears' && hairIt && hairIt.coversEars))
@@ -446,7 +483,7 @@
     const outer = st.worn.outer && R.byId[st.worn.outer.id];
     if (outer) defs += `<mask id="under-outer" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1536"><image href="${spanMask(outer.id)}" width="1024" height="1536" preserveAspectRatio="none"/></mask>`;
     // шапка: прическа видна только ниже края шапки (пучки и макушка хвоста над полями не торчат)
-    if (shoes) defs += `<mask id="under-shoes" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1536"><image href="${shoeMask(shoes.id)}" width="1024" height="1536" preserveAspectRatio="none"/></mask>`;
+    if (shoes) defs += `<mask id="under-shoes" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1536"><image href="${shoeMask(shoes.id, socksOut)}" width="1024" height="1536" preserveAspectRatio="none"/></mask>`;
     const hat = st.worn.hat && R.byId[st.worn.hat.id];
     if (hat) defs += `<mask id="under-hat" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1536"><image href="${st.worn.hair && R.data[st.worn.hair.id] ? hatHairMask(hat.id, st.worn.hair.id) : spanMask(hat.id, true)}" width="1024" height="1536" preserveAspectRatio="none"/></mask>`;
     for (const o of worn) {
@@ -458,7 +495,8 @@
       const tuck = shoes && shoes.tuck && ((o.slot === 'bottom' && (!R.byId[o.w.id].notuck || shoes.tuckIn)) || o.slot === 'socks' || (legs && shoes.tuckIn));
       const attr = outer && (o.slot === 'top' || o.slot === 'dress' || o.slot === 'bottom') ? ' mask="url(#under-outer)"' : hat && o.slot === 'hair' ? ' mask="url(#under-hat)"' : shoes && o.slot === 'socks' ? ' mask="url(#under-shoes)"' : '';
       let over = '';
-      const img = `<image data-item="${o.w.id}" href="${R.full(o.w.id, o.w.color)}" x="${d.x}" y="${d.y}" width="${d.w}" height="${d.h}"${attr}/>`;
+      const href = socksOut && o.slot === 'shoes' ? R.overSocks(o.w.id, o.w.color) : R.full(o.w.id, o.w.color);
+      const img = `<image data-item="${o.w.id}" href="${href}" x="${d.x}" y="${d.y}" width="${d.w}" height="${d.h}"${attr}/>`;
       // штаны сужаются в голенище маской, колготки и носки обрезаются по краю (у них своя маска под обувью)
       // под шортами и юбкой покороче верх колготок (rise) дорисован выше края серых шорт основы
       const img2 = R.byId[o.w.id].rise && hide.has('shorts') && !hem ? riseTop(o.w.id, o.w.color) : null;
