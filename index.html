@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f3eafc">
+<meta name="apple-mobile-web-app-title" content="Переодевалка">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<title>Переодевалка</title>
+<link rel="stylesheet" href="css/game.css?v=855af128">
+</head>
+<body>
+<div id="app">
+  <main id="stage">
+    <svg id="scene-svg" viewBox="0 0 600 900" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g id="scene"></g></svg>
+    <svg id="doll-svg" viewBox="0 0 600 900" preserveAspectRatio="xMidYMid meet" aria-label="Девочка">
+      <g id="doll-wrap"><g id="doll"></g></g>
+      <rect id="doll-hit" x="160" y="40" width="280" height="830" fill="transparent"/>
+    </svg>
+    <svg id="pet-svg" viewBox="0 0 600 900" preserveAspectRatio="xMidYMid meet" aria-label="Котенок">
+      <g id="pet-anim"><g id="pet-wrap"><g id="pet"></g></g></g>
+      <rect id="pet-hit" fill="transparent"/>
+    </svg>
+    <svg id="fx-svg" viewBox="0 0 600 900" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g id="fx"></g></svg>
+    <div id="flash"></div>
+    <div id="controls">
+      <button id="btn-music" class="ctl" aria-label="Музыка">
+        <svg viewBox="0 0 40 40"><path d="M15 27 V11 L30 8 V24" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><ellipse cx="11.5" cy="27.5" rx="4.5" ry="3.6" fill="currentColor"/><ellipse cx="26.5" cy="24.5" rx="4.5" ry="3.6" fill="currentColor"/><path class="x" d="M7 7 L33 33" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>
+      </button>
+      <button id="btn-sound" class="ctl" aria-label="Голос и звуки">
+        <svg viewBox="0 0 40 40"><path d="M8 16 H14 L22 9 V31 L14 24 H8 Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path class="w" d="M26 14 C29 17 29 23 26 26 M29.5 10.5 C35 16 35 24 29.5 29.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path class="x" d="M7 7 L33 33" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>
+      </button>
+      <button id="btn-undress" class="ctl" aria-label="Снять все">
+        <svg viewBox="0 0 40 40"><path d="M20 13 C20 9 26 9 26 12.5 C26 15 23 15.5 21.5 17 L20 18.5 L6 27 C4.5 28 5.2 30 7 30 H33 C34.8 30 35.5 28 34 27 L20 18.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button id="btn-random" class="ctl" aria-label="Случайный наряд">
+        <svg viewBox="0 0 40 40"><rect x="7" y="7" width="26" height="26" rx="7" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="14" cy="14" r="2.6" fill="currentColor"/><circle cx="26" cy="14" r="2.6" fill="currentColor"/><circle cx="20" cy="20" r="2.6" fill="currentColor"/><circle cx="14" cy="26" r="2.6" fill="currentColor"/><circle cx="26" cy="26" r="2.6" fill="currentColor"/></svg>
+      </button>
+      <button id="btn-save" class="ctl" aria-label="Сохранить наряд">
+        <svg viewBox="0 0 40 40"><path d="M7 14.5 C7 12.6 8.4 11.2 10.3 11.2 H13.6 L15.9 7.8 H24.1 L26.4 11.2 H29.7 C31.6 11.2 33 12.6 33 14.5 V27.7 C33 29.6 31.6 31 29.7 31 H10.3 C8.4 31 7 29.6 7 27.7 Z" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"/><circle cx="20" cy="20.8" r="5.4" fill="none" stroke="currentColor" stroke-width="2.8"/></svg>
+      </button>
+      <button id="btn-pet" class="ctl" aria-label="Котенок с нами">
+        <svg viewBox="0 0 40 40"><ellipse cx="20" cy="26.5" rx="7.6" ry="6.4" fill="currentColor"/><ellipse cx="10.6" cy="18.2" rx="3.2" ry="4" fill="currentColor"/><ellipse cx="16.4" cy="11.6" rx="3.2" ry="4.2" fill="currentColor"/><ellipse cx="23.6" cy="11.6" rx="3.2" ry="4.2" fill="currentColor"/><ellipse cx="29.4" cy="18.2" rx="3.2" ry="4" fill="currentColor"/><path class="x" d="M7 7 L33 33" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>
+      </button>
+      <button id="btn-fs" class="ctl" aria-label="Во весь экран">
+        <svg viewBox="0 0 40 40"><path d="M8 15 V8 H15 M25 8 H32 V15 M32 25 V32 H25 M15 32 H8 V25" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </main>
+  <nav id="tabs" aria-label="Разделы"></nav>
+  <section id="gallery"><div id="grid"></div></section>
+</div>
+
+<script src="js/core.js?v=781082c9"></script>
+<script src="js/raster.js?v=9381875b"></script>
+<script src="assets/under.js?v=49f43a3e"></script>
+<script src="assets/pet.js?v=93a8b9a9"></script>
+<script src="assets/base.js?v=a29d78d9"></script>
+<!-- assets -->
+<script src="assets/items/backpack.js?v=7279f62f"></script>
+<script src="assets/items/basket.js?v=acec99af"></script>
+<script src="assets/items/beanie.js?v=36392c04"></script>
+<script src="assets/items/beret.js?v=1cf7b6cd"></script>
+<script src="assets/items/blouse.js?v=a938f60e"></script>
+<script src="assets/items/bob.js?v=37996d62"></script>
+<script src="assets/items/bow.js?v=d1b725b2"></script>
+<script src="assets/items/bracelet.js?v=7ca612cc"></script>
+<script src="assets/items/braid.js?v=92aa11d4"></script>
+<script src="assets/items/braids.js?v=1d33095e"></script>
+<script src="assets/items/buns.js?v=f93e7d9d"></script>
+<script src="assets/items/cap.js?v=1517ab3f"></script>
+<script src="assets/items/cardigan.js?v=9328d6e2"></script>
+<script src="assets/items/clutch.js?v=575661b2"></script>
+<script src="assets/items/coat.js?v=39ada94e"></script>
+<script src="assets/items/crossbag.js?v=2f0a5021"></script>
+<script src="assets/items/curls.js?v=b069e2f0"></script>
+<script src="assets/items/denimjacket.js?v=c2302b3a"></script>
+<script src="assets/items/earrings.js?v=5e9a6055"></script>
+<script src="assets/items/flats.js?v=316f4e3d"></script>
+<script src="assets/items/handbag.js?v=ff9ef8d2"></script>
+<script src="assets/items/headband.js?v=298326e5"></script>
+<script src="assets/items/heartbag.js?v=48c80693"></script>
+<script src="assets/items/hoodie.js?v=5ae6895a"></script>
+<script src="assets/items/jeans.js?v=2b52ebc0"></script>
+<script src="assets/items/kneesocks.js?v=b07639a3"></script>
+<script src="assets/items/leggings.js?v=d58c7526"></script>
+<script src="assets/items/longhair.js?v=32182f98"></script>
+<script src="assets/items/longsleeve.js?v=2f2c287f"></script>
+<script src="assets/items/mittens.js?v=8deb03ed"></script>
+<script src="assets/items/necklace.js?v=411dc121"></script>
+<script src="assets/items/overalls.js?v=2275d2b8"></script>
+<script src="assets/items/pajamas.js?v=4cb17ad0"></script>
+<script src="assets/items/partydress.js?v=b777fb78"></script>
+<script src="assets/items/pet-beanie.js?v=4979f68c"></script>
+<script src="assets/items/pet-bow.js?v=0b09ba4a"></script>
+<script src="assets/items/pet-collar.js?v=347a9476"></script>
+<script src="assets/items/pet-crown.js?v=13012f18"></script>
+<script src="assets/items/pet-raincoat.js?v=5de83a1b"></script>
+<script src="assets/items/pet-scarf.js?v=83cfeb5c"></script>
+<script src="assets/items/pet-sunglasses.js?v=7c8efe47"></script>
+<script src="assets/items/pet-sweater.js?v=a932a092"></script>
+<script src="assets/items/pigtails.js?v=230540e4"></script>
+<script src="assets/items/ponytail.js?v=9d01629a"></script>
+<script src="assets/items/puffer.js?v=c6869805"></script>
+<script src="assets/items/rainboots.js?v=6e1f24a5"></script>
+<script src="assets/items/raincoat.js?v=34b98412"></script>
+<script src="assets/items/sandals.js?v=674020fb"></script>
+<script src="assets/items/scarf.js?v=fb0209ed"></script>
+<script src="assets/items/shorts.js?v=fa60f43f"></script>
+<script src="assets/items/skirt.js?v=8c9d8e20"></script>
+<script src="assets/items/sneakers.js?v=a50d6a4d"></script>
+<script src="assets/items/socks.js?v=b18f0319"></script>
+<script src="assets/items/sundress.js?v=120137f1"></script>
+<script src="assets/items/sunglasses.js?v=e28521cb"></script>
+<script src="assets/items/sunhat.js?v=6206ca4d"></script>
+<script src="assets/items/sweater.js?v=c717a70c"></script>
+<script src="assets/items/swimsuit.js?v=d0d38272"></script>
+<script src="assets/items/tights.js?v=40906340"></script>
+<script src="assets/items/tshirt.js?v=742c130b"></script>
+<script src="assets/items/tutu.js?v=e41ce0a8"></script>
+<script src="assets/items/winterboots.js?v=9070db9c"></script>
+<!-- /assets -->
+<script src="js/wardrobe.js?v=6a4854e0"></script>
+<script src="js/scenes.js?v=9f062cd5"></script>
+<script src="js/audio.js?v=290124d7"></script>
+<script src="js/game.js?v=c9e5a248"></script>
+<script>if ('serviceWorker' in navigator && location.protocol !== 'file:') { navigator.serviceWorker.register('sw.js'); if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); }</script>
+</body>
+</html>
