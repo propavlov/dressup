@@ -207,8 +207,8 @@
   // Маска «под курткой»: в строках, где есть куртка, видно только то, что между ее левым и правым краем.
   // Выше и ниже куртки все видно. Делается один раз на вещь, в четверти разрешения.
   const spanMasks = {}, spanCanvas = {};
-  function spanMask(id, hatMode) {
-    const key = id + (hatMode ? '@hat' : '');
+  function spanMask(id, hatMode, topMode) {
+    const key = id + (hatMode ? '@hat' : '') + (topMode ? '@top' : '');
     if (spanMasks[key]) return spanMasks[key];
     const d = R.data[id], k = 0.25, W = 256, H = 384;
     const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
@@ -232,6 +232,8 @@
       // за краями куртки в этой строке прячем, но только в столбцах, где куртка продолжается ниже
       for (let X = 0; X < W; X++) { const tx = X - ox;
         if (tx >= l && tx <= r) {
+          // крайний столбец куртки: край у нее полупрозрачный, вещь под ней просвечивала каймой (розовая кромка у плеча джинсовки)
+          if ((tx <= l + 1 || tx >= r - 1) && r - l > 8 && low[tx] - y > 3) { x.fillRect(X, oy + y, 1, 1); continue; }
           // внутри строки куртки: вещь над пустым фоном (между рукавом и полой) не видна, если куртка в этом столбце идет ниже
           const yy = oy + y; if (yy >= 0 && yy < H && bgq[yy * W + X] && !(p[(y * t.width + tx) * 4 + 3] > 60) && low[tx] - y > 3) x.fillRect(X, yy, 1, 1);
           continue; }
@@ -240,12 +242,20 @@
         const edge = tx < l ? low[l] : low[r];
         // столбец, где куртка кончилась выше этой строки, – под подолом, вещь видна (иначе манжета режет юбку строкой)
         // у шапки только свои столбцы: рядом с ней волосы видны целиком (иначе хвостики срезаны ровной линией)
-        if ((lw >= 0 && y <= lw) || (!hatMode && lw < 0 && y <= edge - 2)) x.fillRect(X, oy + y, 1, 1); }
+        // столбец, где куртка есть только вверху (плечо шире рукава), – это бок у рукава, а не подол: там вещь тоже прячется
+        const shoulder = !hatMode && lw >= 0 && lw < t.height * 0.6;
+        if ((lw >= 0 && !shoulder && y <= lw) || (!hatMode && (lw < 0 || shoulder) && y <= Math.max(edge - 2, shoulder ? lw : -1))) x.fillRect(X, oy + y, 1, 1); }
     }
     // плечи: над верхним краем куртки вещь под ней не торчит (кроме полосы шеи, там ворот нижней вещи – это слои)
     const top = new Int32Array(t.width).fill(-1);
     for (let xx = 0; xx < t.width; xx++) for (let y = 0; y < t.height; y++) if (p[(y * t.width + xx) * 4 + 3] > 60) { top[xx] = y; break; }
     for (let xx = 0; xx < t.width; xx++) { const X = ox + xx; if (top[xx] < 0 || (X >= 108 && X <= 148)) continue; x.fillRect(X, Math.max(0, oy + top[xx] - 6), 1, 6); }
+    // верх под курткой (topMode): сбоку от подола куртки он не виден вовсе. Иначе манжета худи торчит из-под рукава дождевика
+    // кусочком у кисти. Низ и платье под подолом видны как раньше
+    if (topMode) { const maxLow = Math.max(...low); let hl = t.width, hr = -1;
+      for (let y = Math.max(0, maxLow - 3); y <= maxLow; y++) for (let xx = 0; xx < t.width; xx++) if (p[(y * t.width + xx) * 4 + 3] > 60) { hl = Math.min(hl, xx); hr = Math.max(hr, xx); }
+      if (hr >= 0) for (let xx = 0; xx < t.width; xx++) { if (xx >= hl - 1 && xx <= hr + 1) continue; const X = ox + xx; if (X >= 108 && X <= 148) continue;
+        const from = top[xx] >= 0 ? oy + top[xx] : 0; x.fillRect(X, from, 1, H); } }
     spanCanvas[key] = c; spanMasks[key] = c.toDataURL('image/png');
     return spanMasks[key];
   }
@@ -482,6 +492,7 @@
     // верхняя одежда: верх и платье под ней не торчат за ее силуэт
     const outer = st.worn.outer && R.byId[st.worn.outer.id];
     if (outer) defs += `<mask id="under-outer" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1536"><image href="${spanMask(outer.id)}" width="1024" height="1536" preserveAspectRatio="none"/></mask>`;
+    if (outer && st.worn.top) defs += `<mask id="under-outer-top" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1536"><image href="${spanMask(outer.id, false, true)}" width="1024" height="1536" preserveAspectRatio="none"/></mask>`;
     // шапка: прическа видна только ниже края шапки (пучки и макушка хвоста над полями не торчат)
     if (shoes) defs += `<mask id="under-shoes" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1536"><image href="${shoeMask(shoes.id, socksOut)}" width="1024" height="1536" preserveAspectRatio="none"/></mask>`;
     const hat = st.worn.hat && R.byId[st.worn.hat.id];
@@ -493,7 +504,7 @@
       // платье со штанинами (пижама, pants) заправляется в высокие резиновые сапоги так же, как штаны
       const legs = o.slot === 'bottom' || (o.slot === 'dress' && R.byId[o.w.id].pants);
       const tuck = shoes && shoes.tuck && ((o.slot === 'bottom' && (!R.byId[o.w.id].notuck || shoes.tuckIn)) || o.slot === 'socks' || (legs && shoes.tuckIn));
-      const attr = outer && (o.slot === 'top' || o.slot === 'dress' || o.slot === 'bottom') ? ' mask="url(#under-outer)"' : hat && o.slot === 'hair' ? ' mask="url(#under-hat)"' : shoes && o.slot === 'socks' ? ' mask="url(#under-shoes)"' : '';
+      const attr = outer && o.slot === 'top' ? ' mask="url(#under-outer-top)"' : outer && (o.slot === 'dress' || o.slot === 'bottom') ? ' mask="url(#under-outer)"' : hat && o.slot === 'hair' ? ' mask="url(#under-hat)"' : shoes && o.slot === 'socks' ? ' mask="url(#under-shoes)"' : '';
       let over = '';
       const href = socksOut && o.slot === 'shoes' ? R.overSocks(o.w.id, o.w.color) : R.full(o.w.id, o.w.color);
       const img = `<image data-item="${o.w.id}" href="${href}" x="${d.x}" y="${d.y}" width="${d.w}" height="${d.h}"${attr}/>`;
