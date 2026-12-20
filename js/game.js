@@ -328,27 +328,30 @@
     const sc = st.scene;
     const body = (tops, bottoms, dresses, pDress) => { if (dresses.length && chance(pDress)) any(dresses); else { any(tops); any(bottoms); } };
     if (sc === 'beach') {
-      any(['swimsuit', 'swimsuit', 'sundress']); any(['sandals', 'sandals', 'flats']);
+      any(['swimsuit', 'swimsuit', 'sundress', 'romper']); any(['sandals', 'sandals', 'flats']);
       if (chance(0.7)) any(['sunhat', 'cap']); if (chance(0.6)) put('sunglasses');
     } else if (sc === 'winter') {
-      body(['sweater', 'hoodie', 'longsleeve'], ['jeans', 'leggings', 'skirt', 'overalls'], [], 0);
-      any(['puffer', 'coat']); put('winterboots'); put('beanie');
+      // зимний комбинезон сам себе куртка: с ним без пуховика
+      if (has('snowsuit') && chance(0.35)) put('snowsuit');
+      else { body(['sweater', 'hoodie', 'longsleeve'], ['jeans', 'leggings', 'skirt', 'overalls'], [], 0); any(['puffer', 'puffer', 'coat', 'furcoat']); }
+      put('winterboots'); any(['beanie', 'beanie', 'cathat']);
       if (L.bottom && L.bottom.id === 'skirt') put('tights');
       if (chance(0.7)) put('mittens'); if (chance(0.6)) put('scarf');
     } else if (sc === 'rain') {
-      body(['tshirt', 'longsleeve', 'hoodie', 'sweater'], ['jeans', 'leggings', 'skirt', 'overalls'], ['sundress', 'pajamas'], 0.2);
+      body(['tshirt', 'longsleeve', 'hoodie', 'sweater'], ['jeans', 'leggings', 'skirt', 'overalls'], ['sundress', 'jumpsuit', 'tshirtdress'], 0.25);
       put('raincoat'); put('rainboots');
     } else if (sc === 'autumn') {
       body(['sweater', 'hoodie', 'longsleeve', 'blouse'], ['jeans', 'leggings', 'skirt', 'overalls'], [], 0);
       if (chance(0.6)) any(['coat', 'denimjacket', 'cardigan']); any(['sneakers', 'rainboots', 'flats']);
       if (L.bottom && L.bottom.id === 'skirt' && L.shoes && L.shoes.id !== 'rainboots') put('tights');
-      if (chance(0.4)) any(['beret', 'beanie']); if (chance(0.3)) put('scarf');
+      if (chance(0.4)) any(['beret', 'beanie', 'cathat']); if (chance(0.3)) put('scarf');
     } else if (sc === 'night') {
-      put('pajamas'); if (chance(0.5)) any(['bow', 'headband']);
+      put('pajamas'); if (chance(0.6)) put('slippers'); if (chance(0.5)) any(['bow', 'headband']);
     } else {
-      body(['tshirt', 'blouse', 'longsleeve', 'hoodie', 'sweater'], ['jeans', 'skirt', 'tutu', 'shorts', 'leggings', 'overalls'], ['sundress', 'partydress'], 0.35);
-      any(['sneakers', 'flats', 'sandals']);
-      if (chance(0.3) && L.shoes && L.shoes.id !== 'sandals') any(['socks', 'socks', 'kneesocks', 'tights']);
+      body(['tshirt', 'blouse', 'longsleeve', 'hoodie', 'sweater'], ['jeans', 'skirt', 'tutu', 'shorts', 'leggings', 'overalls'], ['sundress', 'partydress', 'romper', 'jumpsuit', 'tshirtdress'], 0.4);
+      // дома иногда в тапочках-зайчиках
+      if (sc === 'room' && chance(0.3) && has('slippers')) put('slippers'); else any(['sneakers', 'flats', 'sandals']);
+      if (L.shoes && L.shoes.id !== 'slippers' && chance(L.shoes.id === 'sandals' ? 0.15 : 0.3)) any(['socks', 'socks', 'kneesocks', 'tights']);
       if (chance(0.25)) any(['denimjacket', 'cardigan']);
       if (chance(0.45)) any(['bow', 'headband', 'cap', 'sunhat', 'beret']);
       if (chance(0.15)) put('sunglasses');

@@ -2,7 +2,7 @@
 // Офлайн для iPad: при установке кладет всю игру в кэш, дальше отдает файлы оттуда.
 // Список и версию переписывает tools/sync_index.py, руками не править.
 // Новая версия на сервере = новый sw.js: он докачивает файлы и стирает старый кэш.
-const VERSION = 'dressup-6301d321';
+const VERSION = 'dressup-2cdcc8c1';
 const FILES = [
   './',
   'manifest.webmanifest',
@@ -26,6 +26,7 @@ const FILES = [
   'assets/items/buns.js?v=f93e7d9d',
   'assets/items/cap.js?v=1517ab3f',
   'assets/items/cardigan.js?v=9328d6e2',
+  'assets/items/cathat.js?v=21c8139d',
   'assets/items/clutch.js?v=575661b2',
   'assets/items/coat.js?v=39ada94e',
   'assets/items/crossbag.js?v=2f0a5021',
@@ -33,11 +34,13 @@ const FILES = [
   'assets/items/denimjacket.js?v=c2302b3a',
   'assets/items/earrings.js?v=5e9a6055',
   'assets/items/flats.js?v=316f4e3d',
+  'assets/items/furcoat.js?v=000e6902',
   'assets/items/handbag.js?v=ff9ef8d2',
   'assets/items/headband.js?v=298326e5',
   'assets/items/heartbag.js?v=48c80693',
   'assets/items/hoodie.js?v=5ae6895a',
   'assets/items/jeans.js?v=2b52ebc0',
+  'assets/items/jumpsuit.js?v=e24a145d',
   'assets/items/kneesocks.js?v=b07639a3',
   'assets/items/leggings.js?v=d58c7526',
   'assets/items/longhair.js?v=32182f98',
@@ -60,11 +63,14 @@ const FILES = [
   'assets/items/puffer.js?v=c6869805',
   'assets/items/rainboots.js?v=6e1f24a5',
   'assets/items/raincoat.js?v=34b98412',
+  'assets/items/romper.js?v=a4e4eb8a',
   'assets/items/sandals.js?v=674020fb',
   'assets/items/scarf.js?v=fb0209ed',
   'assets/items/shorts.js?v=fa60f43f',
   'assets/items/skirt.js?v=8c9d8e20',
+  'assets/items/slippers.js?v=cfec2070',
   'assets/items/sneakers.js?v=a50d6a4d',
+  'assets/items/snowsuit.js?v=60c5c774',
   'assets/items/socks.js?v=b18f0319',
   'assets/items/sundress.js?v=120137f1',
   'assets/items/sunglasses.js?v=e28521cb',
@@ -73,12 +79,13 @@ const FILES = [
   'assets/items/swimsuit.js?v=d0d38272',
   'assets/items/tights.js?v=40906340',
   'assets/items/tshirt.js?v=742c130b',
+  'assets/items/tshirtdress.js?v=017c2de0',
   'assets/items/tutu.js?v=e41ce0a8',
   'assets/items/winterboots.js?v=9070db9c',
-  'js/wardrobe.js?v=a094ae0b',
+  'js/wardrobe.js?v=5142e1d8',
   'js/scenes.js?v=9f062cd5',
   'js/audio.js?v=1089853b',
-  'js/game.js?v=91e9f6d9',
+  'js/game.js?v=e8240ce8',
   'icons/icon-192.png',
   'icons/icon-512.png',
 ];

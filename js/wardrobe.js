@@ -26,6 +26,11 @@
   // ---------- платья ----------
   I({ id: 'sundress', cat: 'dresses', slot: 'dress', name: 'сарафан', gender: 'm', orig: 'pink', colors: pick('pink', SOLID, ['polka:red', 'flowers:sky', 'check:pink', 'stripes:white:red', 'rainbow']) });
   I({ id: 'partydress', cat: 'dresses', slot: 'dress', name: 'нарядное платье', gender: 'n', orig: 'lilac', colors: pick('lilac', SOLID, ['stars:navy', 'hearts:pink']) });
+  // комбинезоны целиком (вместо верха и низа, как платье); у длинных штанины заправляются в сапоги (pants)
+  I({ id: 'romper', cat: 'dresses', slot: 'dress', name: 'комбинезон с шортиками', gender: 'm', orig: 'mint', colors: pick('mint', SOLID, ['polka:pink', 'flowers:sky', 'stripes:white:blue', 'check:red']) });
+  I({ id: 'jumpsuit', cat: 'dresses', slot: 'dress', name: 'комбинезон с брючками', gender: 'm', orig: 'pink', pants: 1, colors: pick('pink', SOLID, ['polka:navy', 'flowers:mint', 'stripes:white:red']) });
+  I({ id: 'snowsuit', cat: 'dresses', slot: 'dress', name: 'зимний комбинезон', gender: 'm', orig: 'sky', pants: 1, colors: pick('sky', SOLID, ['stars:navy', 'hearts:pink']) });
+  I({ id: 'tshirtdress', cat: 'dresses', slot: 'dress', name: 'платье-футболка', gender: 'n', orig: 'red', colors: pick('red', SOLID, ['stripes:white:navy', 'polka:pink', 'hearts:sky', 'rainbow']) });
   I({ id: 'pajamas', cat: 'dresses', slot: 'dress', name: 'пижама', gender: 'f', orig: 'sky', pants: 1, colors: pick('sky', SOLID, ['stars:navy', 'polka:pink', 'hearts:sky']) });
   I({ id: 'swimsuit', cat: 'dresses', slot: 'dress', name: 'купальник', gender: 'm', orig: 'orange', colors: pick('orange', SOLID, ['polka:navy', 'stripes:white:red', 'flowers:sky']) });
 
@@ -34,6 +39,7 @@
   I({ id: 'puffer', cat: 'outer', slot: 'outer', name: 'пуховик', gender: 'm', orig: 'pink', colors: pick('pink', SOLID, []) });
   I({ id: 'coat', cat: 'outer', slot: 'outer', name: 'пальто', gender: 'n', orig: 'red', colors: pick('red', SOLID, ['check:red']) });
   I({ id: 'denimjacket', cat: 'outer', slot: 'outer', name: 'джинсовка', gender: 'f', orig: 'blue', colors: ['orig', 'pink', 'lilac', 'mint', 'white', 'black'] });
+  I({ id: 'furcoat', cat: 'outer', slot: 'outer', name: 'шубка', gender: 'f', orig: 'lilac', colors: pick('lilac', SOLID, []) });
   I({ id: 'cardigan', cat: 'outer', slot: 'outer', name: 'кардиган', gender: 'm', orig: 'mint', colors: pick('mint', SOLID, ['stripes:white:pink']) });
 
   // ---------- обувь и носки ----------
@@ -41,6 +47,7 @@
   I({ id: 'rainboots', cat: 'shoes', slot: 'shoes', name: 'резиновые сапожки', gender: 'pl', orig: 'red', tuck: 1150, tuckIn: 1, colors: pick('red', SOLID, ['polka:navy', 'stars:navy']) });
   I({ id: 'winterboots', cat: 'shoes', slot: 'shoes', name: 'зимние сапожки', gender: 'pl', orig: 'purple', tuck: 1310, tuckIn: 1, colors: pick('purple', SOLID, []) });
   I({ id: 'sandals', cat: 'shoes', slot: 'shoes', name: 'сандалии', gender: 'pl', orig: 'yellow', overSocks: true, colors: pick('yellow', SOLID, []) });
+  I({ id: 'slippers', cat: 'shoes', slot: 'shoes', name: 'тапочки-зайчики', gender: 'pl', orig: 'lilac', colors: pick('lilac', SOLID, []) });
   I({ id: 'flats', cat: 'shoes', slot: 'shoes', name: 'туфельки', gender: 'pl', orig: 'red', colors: pick('red', SOLID, ['polka:pink']) });
   // носочки – нижняя часть гольф с их резинкой (tools/shortsocks.py), отдельной генерации нет
   I({ id: 'socks', cat: 'socks', slot: 'socks', name: 'носочки', gender: 'pl', orig: 'pink', colors: pick('pink', SOLID, ['stripes:white:red', 'polka:navy', 'hearts:sky']) });
@@ -63,6 +70,7 @@
   I({ id: 'beanie', cat: 'hats', slot: 'hat', name: 'шапка', gender: 'f', orig: 'mint', colors: pick('mint', SOLID, ['stripes:white:red', 'stars:navy']) });
   I({ id: 'sunhat', cat: 'hats', slot: 'hat', name: 'панамка', gender: 'f', orig: 'yellow', colors: pick('yellow', SOLID, ['flowers:mint', 'polka:navy']) });
   I({ id: 'cap', cat: 'hats', slot: 'hat', name: 'кепка', gender: 'f', orig: 'red', colors: pick('red', SOLID, ['stars:navy']) });
+  I({ id: 'cathat', cat: 'hats', slot: 'hat', name: 'шапка с ушками', gender: 'f', orig: 'pink', colors: pick('pink', SOLID, ['stripes:white:red', 'polka:navy']) });
   I({ id: 'beret', cat: 'hats', slot: 'hat', name: 'берет', gender: 'm', orig: 'purple', colors: pick('purple', SOLID, []) });
   I({ id: 'bow', cat: 'hats', slot: 'hairacc', name: 'бантик', gender: 'm', orig: 'pink', colors: pick('pink', SOLID, ['polka:red']) });
   I({ id: 'headband', cat: 'hats', slot: 'hairacc', name: 'ободок', gender: 'm', orig: 'sky', colors: pick('sky', SOLID, ['polka:pink']) });
